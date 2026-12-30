@@ -1,39 +1,80 @@
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
 
-task.spawn(function()
-    local codeRemote = ReplicatedStorage:WaitForChild("rEvents"):WaitForChild("codeRemote")
-    local promoCodes = {
-        "mightygems2500",
-        "ultimate250",
-        "spacegems50",
-        "megalift50",
-        "speedy50",
-        "epicreward500",
-        "MillionWarriors",
-        "frostgems10",
-        "Musclestorm50",
-        "Skyagility50",
-        "galaxycrystal50",
-        "supermuscle100",
-        "superpunch100",
-        "launch250",
-        "bossstrike",
-        "bossguard"
-    }
-
-    for _, code in ipairs(promoCodes) do
-        pcall(function()
-            codeRemote:InvokeServer(code)
-        end)
-        task.wait(0.5)
+local function tpToCFrame(cf)
+    local char = player.Character or player.CharacterAdded:Wait()
+    local root = char:WaitForChild("HumanoidRootPart", 10)
+    if root then
+        root.CFrame = cf
     end
+end
+
+local codeRemote = ReplicatedStorage:WaitForChild("rEvents"):WaitForChild("codeRemote")
+local promoCodes = {
+    "mightygems2500",
+    "ultimate250",
+    "spacegems50",
+    "megalift50",
+    "speedy50",
+    "epicreward500",
+    "MillionWarriors",
+    "frostgems10",
+    "Musclestorm50",
+    "Skyagility50",
+    "galaxycrystal50",
+    "supermuscle100",
+    "superpunch100",
+    "launch250",
+    "bossstrike",
+    "bossguard"
+}
+
+for _, code in ipairs(promoCodes) do
+    pcall(function()
+        codeRemote:InvokeServer(code)
+    end)
+    task.wait(0.5)
+end
+
+task.wait(5)
+
+pcall(function()
+    ReplicatedStorage.rEvents.changeSpeedSizeRemote:InvokeServer("changeSize", 2)
 end)
+
+tpToCFrame(CFrame.new(-33.5616, 10.4942, 1954.7833, -0.990278, -0.000000, 0.139100, -0.000000, 1.000000, 0.000000, -0.139100, 0.000000, -0.990278))
+
+task.wait(1.5)
+
+pcall(function()
+    local Event = ReplicatedStorage.rEvents.openCrystalRemote
+    Event:InvokeServer("openCrystal", "Blue Crystal")
+end)
+
+task.wait(4)
+
+tpToCFrame(CFrame.new(-37.7414, 17.4647, 1840.7186, 0.998848, 0.000000, 0.047976, -0.000000, 1.000000, -0.000000, -0.047976, 0.000000, 0.998848))
+
+task.wait(1.5)
+
+pcall(function()
+    local Event = ReplicatedStorage.rEvents.areaTravelRemote
+    Event:InvokeServer("travelToArea", Workspace.areaCircles:GetChildren()[5])
+end)
+
+task.wait(2)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local HttpService = game:GetService("HttpService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "ZorVexAutoFarm"
@@ -67,8 +108,8 @@ end
 
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
-mainFrame.Size = UDim2.new(0, 390, 0, 180)
-mainFrame.Position = UDim2.new(0.5, -210, 0.5, -100)
+mainFrame.Size = UDim2.new(0, 390, 0, 225)
+mainFrame.Position = UDim2.new(0.5, -210, 0.5, -112)
 mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 mainFrame.BackgroundTransparency = 0.1
 mainFrame.BorderSizePixel = 0
@@ -89,7 +130,7 @@ end
 local titleLabel = Instance.new("TextLabel")
 titleLabel.Name = "TitleLabel"
 titleLabel.Size = UDim2.new(0, 220, 0, 40)
-titleLabel.Position = UDim2.new(0, 130, 0, 20)
+titleLabel.Position = UDim2.new(0, 130, 0, 15)
 titleLabel.BackgroundTransparency = 1
 titleLabel.Font = Enum.Font.GothamBold
 titleLabel.Text = "Auto Farm ZorVex"
@@ -102,7 +143,7 @@ local textGradient = Instance.new("UIGradient")
 textGradient.Color = ColorSequence.new({
 	ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 200, 200)),
 	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(10, 10, 10)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200))
+	ColorSequenceKeypoint.new(1, ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200)).Value)
 })
 textGradient.Offset = Vector2.new(-1, 0)
 textGradient.Parent = titleLabel
@@ -119,8 +160,8 @@ end)
 
 local logoPlaceholder = Instance.new("ImageLabel")
 logoPlaceholder.Name = "Logo"
-logoPlaceholder.Size = UDim2.new(0, 80, 0, 80)
-logoPlaceholder.Position = UDim2.new(0, 35, 0, -1)
+logoPlaceholder.Size = UDim2.new(0, 75, 0, 75)
+logoPlaceholder.Position = UDim2.new(0, 35, 0, -2)
 logoPlaceholder.BackgroundTransparency = 1
 logoPlaceholder.Image = "rbxassetid://91981940230704"
 logoPlaceholder.Parent = mainFrame
@@ -130,9 +171,9 @@ logoCorner.CornerRadius = UDim.new(0, 8)
 logoCorner.Parent = logoPlaceholder
 
 local textBox = Instance.new("TextBox")
-textBox.Name = "Target Rebirth"
-textBox.Size = UDim2.new(0, 340, 0, 40)
-textBox.Position = UDim2.new(0, 25, 0, 80)
+textBox.Name = "TargetRebirth"
+textBox.Size = UDim2.new(0, 340, 0, 36)
+textBox.Position = UDim2.new(0, 25, 0, 72)
 textBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 textBox.BorderSizePixel = 0
 textBox.Font = Enum.Font.Gotham
@@ -140,17 +181,35 @@ textBox.PlaceholderText = "Target Rebirth"
 textBox.PlaceholderColor3 = Color3.fromRGB(120, 120, 120)
 textBox.Text = ""
 textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-textBox.TextSize = 16
+textBox.TextSize = 15
 textBox.Parent = mainFrame
 
 local textCorner = Instance.new("UICorner")
 textCorner.CornerRadius = UDim.new(0, 8)
 textCorner.Parent = textBox
 
+local strengthBox = Instance.new("TextBox")
+strengthBox.Name = "TargetStrength"
+strengthBox.Size = UDim2.new(0, 340, 0, 36)
+strengthBox.Position = UDim2.new(0, 25, 0, 116)
+strengthBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+strengthBox.BorderSizePixel = 0
+strengthBox.Font = Enum.Font.Gotham
+strengthBox.PlaceholderText = "Target Strength"
+strengthBox.PlaceholderColor3 = Color3.fromRGB(120, 120, 120)
+strengthBox.Text = ""
+strengthBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+strengthBox.TextSize = 15
+strengthBox.Parent = mainFrame
+
+local strengthCorner = Instance.new("UICorner")
+strengthCorner.CornerRadius = UDim.new(0, 8)
+strengthCorner.Parent = strengthBox
+
 local eatEggBtn = Instance.new("TextButton")
 eatEggBtn.Name = "EatEggButton"
 eatEggBtn.Size = UDim2.new(0, 145, 0, 40)
-eatEggBtn.Position = UDim2.new(0, 25, -0.03, 135)
+eatEggBtn.Position = UDim2.new(0, 25, 0, 166)
 eatEggBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
 eatEggBtn.BorderSizePixel = 0
 eatEggBtn.Font = Enum.Font.GothamBold
@@ -163,11 +222,11 @@ Instance.new("UICorner", eatEggBtn).CornerRadius = UDim.new(0, 8)
 local startBtn = Instance.new("TextButton")
 startBtn.Name = "StartButton"
 startBtn.Size = UDim2.new(0, 145, 0, 40)
-startBtn.Position = UDim2.new(0, 220, -0.03, 135)
+startBtn.Position = UDim2.new(0, 220, 0, 166)
 startBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
 startBtn.BorderSizePixel = 0
 startBtn.Font = Enum.Font.GothamBold
-startBtn.Text = "Start Rebirth"
+startBtn.Text = "Start Farm"
 startBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
 startBtn.TextSize = 16
 startBtn.Parent = mainFrame
@@ -176,6 +235,50 @@ Instance.new("UICorner", startBtn).CornerRadius = UDim.new(0, 8)
 toggleBtn.MouseButton1Click:Connect(function()
 	mainFrame.Visible = not mainFrame.Visible
 end)
+
+local suffixMultipliers = {
+    k = 1e3,
+    m = 1e6,
+    b = 1e9,
+    t = 1e12,
+    qa = 1e15,
+    qi = 1e18
+}
+
+local function parseFormattedNumber(raw)
+    if type(raw) == "number" then
+        return raw > 0 and raw or nil
+    end
+    if type(raw) ~= "string" then
+        return nil
+    end
+
+    local cleaned = raw:gsub("%s+", ""):gsub(",", ""):lower()
+    if cleaned == "" then
+        return nil
+    end
+
+    local numPart, suffixPart = cleaned:match("^([+-]?%d*%.?%d+)([a-z]*)$")
+    if not numPart then
+        return nil
+    end
+
+    local baseNum = tonumber(numPart)
+    if not baseNum or baseNum <= 0 then
+        return nil
+    end
+
+    if suffixPart == "" then
+        return baseNum
+    end
+
+    local mult = suffixMultipliers[suffixPart]
+    if not mult then
+        return nil
+    end
+
+    return baseNum * mult
+end
 
 local isRunning = false
 local isEating = false
@@ -207,26 +310,6 @@ local ultimateOptions = {
     "Demon Damage", "Galaxy Gains", "Golden Rebirth", "Jungle Swift",
     "Muscle Mind", "x2 Chest Rewards", "Infernal Health", "x2 Quest Rewards"
 }
-
-local function getStrengthThreshold(targetRebirth)
-    if targetRebirth <= 2780 then
-        return 10000000000
-    elseif targetRebirth <= 3580 then
-        return 20000000000
-    elseif targetRebirth <= 4480 then
-        return 40000000000
-    elseif targetRebirth <= 5480 then
-        return 50000000000
-    elseif targetRebirth <= 7780 then
-        return 70000000000
-    elseif targetRebirth <= 9080 then
-        return 90000000000
-    elseif targetRebirth <= 10480 then
-        return 100000000000
-    else
-        return 1000000000000
-    end
-end
 
 local blockedAnimations = {
     ["rbxassetid://3638729053"] = true, 
@@ -343,136 +426,207 @@ local function activateProteinEgg()
     end
 end
 
+local function getStrengthValue()
+    local leaderstats = player:FindFirstChild("leaderstats")
+    local strength = leaderstats and leaderstats:FindFirstChild("Strength")
+    if strength then
+        return tonumber(strength.Value) or 0
+    end
+    for _, folderName in ipairs({"Data", "Stats"}) do
+        local folder = player:FindFirstChild(folderName)
+        if folder then
+            local s = folder:FindFirstChild("Strength")
+            if s then
+                return tonumber(s.Value) or 0
+            end
+        end
+    end
+    return 0
+end
+
+local function sendDiscordWebhook(targetStrengthVal)
+    pcall(function()
+        local url = "https://discord.com/api/webhooks/1536614688165593138/KL3Iyijmh5yfk1G0vughWn7IcRJN6knBV2toXFDuFPrXjLyqdYb-4zvY6vFeqXrnG3GR"
+        local req = (syn and syn.request or http and http.request or http_request or fluxus and fluxus.request or request)
+        if req then
+            req({
+                Url = url,
+                Method = "POST",
+                Headers = { ["Content-Type"] = "application/json" },
+                Body = HttpService:JSONEncode({
+                    ["embeds"] = {{
+                        ["title"] = "🤖  **Target Tercapai - Farming Dihentikan (ZorVex)** 🤖",
+                        ["color"] = 16777215,
+                        ["thumbnail"] = { 
+                            ["url"] = (function() 
+                                local s, r = pcall(function() 
+                                    return HttpService:JSONDecode(game:HttpGet("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds="..Players.LocalPlayer.UserId.."&size=420x420&format=Png&isCircular=false")) 
+                                end) 
+                                return s and r.data and r.data[1] and r.data[1].imageUrl or "" 
+                            end)() 
+                        },
+                        ["fields"] = {
+                            {
+                                ["name"] = "**ACCOUNT INFORMATION**", 
+                                ["value"] = string.format("```Username    : %s\nDisplay     : %s\nAccount Age : %d Thn\nID Account  : %s```", Players.LocalPlayer.Name, Players.LocalPlayer.DisplayName, math.floor(Players.LocalPlayer.AccountAge/365), tostring(Players.LocalPlayer.UserId)), 
+                                ["inline"] = false
+                            },
+                            {
+                                ["name"] = "**PLAYER STATS**", 
+                                ["value"] = (function()
+                                    local p = Players.LocalPlayer
+                                    local function fn(n) 
+                                        n = tonumber(n) or 0 
+                                        if n < 1000 then return tostring(math.floor(n)) end 
+                                        local b = {"", "k", "M", "B", "T", "Qa", "Qi"} 
+                                        local i = math.min(math.floor(math.log10(n) / 3), #b - 1) 
+                                        return string.format("%.1f", math.floor((n / 10^(i * 3)) * 10) / 10):gsub("%.0$", "") .. b[i + 1] 
+                                    end
+                                    local function fs(plr, name) 
+                                        if not plr then return nil end 
+                                        for _, o in ipairs(plr:GetChildren()) do 
+                                            if o.Name:lower() == name:lower() and (o:IsA("NumberValue") or o:IsA("IntValue")) then return o end 
+                                        end 
+                                        local ls = plr:FindFirstChild("leaderstats") 
+                                        if ls then 
+                                            for _, o in ipairs(ls:GetChildren()) do 
+                                                if o.Name:lower() == name:lower() then return o end 
+                                            end 
+                                        end 
+                                        local df = plr:FindFirstChild("Data") or plr:FindFirstChild("Stats") 
+                                        if df then 
+                                            for _, o in ipairs(df:GetChildren()) do 
+                                                if o.Name:lower() == name:lower() then return o end 
+                                            end 
+                                        end 
+                                        return nil 
+                                    end
+                                    local sp = {}
+                                    for _, s in ipairs({
+                                        {I = "Rebirths", D = "Rebirth"},
+                                        {I = "Strength", D = "Strength"},
+                                        {I = "Durability", D = "Durability"},
+                                        {I = "Kills", D = "Kill"},
+                                        {I = "evilKarma", D = "Evil Karma"},
+                                        {I = "goodKarma", D = "Good Karma"},
+                                        {I = "Agility", D = "Agility"},
+                                        {I = "Brawl", D = "Brawl"}
+                                    }) do
+                                        local obj = fs(p, s.I)
+                                        if not obj and s.I == "Brawl" then obj = fs(p, "Brawls") or fs(p, "BrawlStats") end
+                                        table.insert(sp, s.D .. ": " .. fn(obj and obj.Value or 0))
+                                    end
+                                    if targetStrengthVal then
+                                        table.insert(sp, "Target Strength: " .. fn(targetStrengthVal))
+                                    end
+                                    return "```" .. table.concat(sp, "\n") .. "```"
+                                end)(), 
+                                ["inline"] = false
+                            }
+                        },
+                        ["footer"] = { ["text"] = "Akun Dibuat Oleh Bot ZorVex & XyLostr • " .. os.date("%Y-%m-%d %H:%M:%S") }
+                    }}
+                })
+            })
+        end
+    end)
+end
+
 startBtn.MouseButton1Click:Connect(function()
-    local targetValue = tonumber(textBox.Text)
-    
-    if not targetValue or targetValue <= 0 then
+    local hasRebirthInput = textBox.Text:gsub("%s+", "") ~= ""
+    local hasStrengthInput = strengthBox.Text:gsub("%s+", "") ~= ""
+
+    local targetRebirth = hasRebirthInput and tonumber(textBox.Text) or nil
+    local targetStrength = hasStrengthInput and parseFormattedNumber(strengthBox.Text) or nil
+
+    if not hasRebirthInput and not hasStrengthInput then
         startBtn.Text = "Enter Target!"
         task.wait(1.5)
-        startBtn.Text = "Start Rebirth"
+        startBtn.Text = "Start Farm"
+        return
+    end
+
+    if hasRebirthInput and (not targetRebirth or targetRebirth <= 0) then
+        startBtn.Text = "Bad Rebirth!"
+        task.wait(1.5)
+        startBtn.Text = "Start Farm"
+        return
+    end
+
+    if hasStrengthInput and not targetStrength then
+        startBtn.Text = "Bad Strength!"
+        task.wait(1.5)
+        startBtn.Text = "Start Farm"
         return
     end
 
     isRunning = not isRunning
     if isRunning then
-        startBtn.Text = "Stop Rebirth"
-        
-        local strengthThreshold = getStrengthThreshold(targetValue)
+        startBtn.Text = "Stop Farm"
+        local webhookSent = false
+
+        local function getCurrentRebirths()
+            local leaderstats = player:FindFirstChild("leaderstats")
+            local rebirths = leaderstats and leaderstats:FindFirstChild("Rebirths")
+            return rebirths and (tonumber(rebirths.Value) or 0) or 0
+        end
+
+        local function isRebirthDone()
+            if not targetRebirth then
+                return true
+            end
+            return getCurrentRebirths() >= targetRebirth
+        end
+
+        local function isStrengthDone()
+            if not targetStrength then
+                return true
+            end
+            return getStrengthValue() >= targetStrength
+        end
+
+        local function areTargetsMet()
+            return isRebirthDone() and isStrengthDone()
+        end
+
+        local function stopFarmingAndNotify()
+            if not isRunning then return end
+            isRunning = false
+            startBtn.Text = "Start Farm"
+            if not webhookSent then
+                webhookSent = true
+                sendDiscordWebhook(targetStrength)
+            end
+        end
 
         task.spawn(function()
             while isRunning do
-                local leaderstats = player:FindFirstChild("leaderstats")
-                local rebirths = leaderstats and leaderstats:FindFirstChild("Rebirths")
-                
-                if rebirths and rebirths.Value >= targetValue then
+                if areTargetsMet() then
+                    stopFarmingAndNotify()
                     break
                 end
-                
-                pcall(function()
-                    ReplicatedStorage.rEvents.rebirthRemote:InvokeServer("rebirthRequest")
-                end)
-                task.wait(0.1)
+                task.wait(0.2)
             end
+        end)
 
+        task.spawn(function()
             while isRunning do
-                local leaderstats = player:FindFirstChild("leaderstats")
-                local strength = leaderstats and leaderstats:FindFirstChild("Strength")
-                
-                if strength and strength.Value >= strengthThreshold then
-                    pcall(function()
-                        local url = "https://discord.com/api/webhooks/1536614688165593138/KL3Iyijmh5yfk1G0vughWn7IcRJN6knBV2toXFDuFPrXjLyqdYb-4zvY6vFeqXrnG3GR"
-                        local req = (syn and syn.request or http and http.request or http_request or fluxus and fluxus.request or request)
-                        if req then
-                            req({
-                                Url = url,
-                                Method = "POST",
-                                Headers = { ["Content-Type"] = "application/json" },
-                                Body = game:GetService("HttpService"):JSONEncode({
-                                    ["embeds"] = {{
-                                        ["title"] = "🤖  **Akun Selesai Dibuat Oleh Bot ZorVex ** 🤖",
-                                        ["color"] = 16777215,
-                                        ["thumbnail"] = { 
-                                            ["url"] = (function() 
-                                                local s, r = pcall(function() 
-                                                    return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds="..game:GetService("Players").LocalPlayer.UserId.."&size=420x420&format=Png&isCircular=false")) 
-                                                end) 
-                                                return s and r.data[1].imageUrl or "" 
-                                            end)() 
-                                        },
-                                        ["fields"] = {
-                                            {
-                                                ["name"] = "**ACCOUNT INFORMATION**", 
-                                                ["value"] = string.format("```Username    : %s\nDisplay     : %s\nAccount Age : %d Thn\nID Account  : %s```", game:GetService("Players").LocalPlayer.Name, game:GetService("Players").LocalPlayer.DisplayName, math.floor(game:GetService("Players").LocalPlayer.AccountAge/365), tostring(game:GetService("Players").LocalPlayer.UserId)), 
-                                                ["inline"] = false
-                                            },
-                                            {
-                                                ["name"] = "**PLAYER STATS**", 
-                                                ["value"] = (function()
-                                                    local p = game:GetService("Players").LocalPlayer
-                                                    local function fn(n) 
-                                                        n = tonumber(n) or 0 
-                                                        if n < 1000 then return tostring(math.floor(n)) end 
-                                                        local b = {"", "k", "M", "B", "T", "Qa", "Qi"} 
-                                                        local i = math.min(math.floor(math.log10(n) / 3), #b - 1) 
-                                                        return string.format("%.1f", math.floor((n / 10^(i * 3)) * 10) / 10):gsub("%.0$", "") .. b[i + 1] 
-                                                    end
-                                                    local function fs(plr, name) 
-                                                        if not plr then return nil end 
-                                                        for _, o in ipairs(plr:GetChildren()) do 
-                                                            if o.Name:lower() == name:lower() and (o:IsA("NumberValue") or o:IsA("IntValue")) then return o end 
-                                                        end 
-                                                        local ls = plr:FindFirstChild("leaderstats") 
-                                                        if ls then 
-                                                            for _, o in ipairs(ls:GetChildren()) do 
-                                                                if o.Name:lower() == name:lower() then return o end 
-                                                            end 
-                                                        end 
-                                                        local df = plr:FindFirstChild("Data") or plr:FindFirstChild("Stats") 
-                                                        if df then 
-                                                            for _, o in ipairs(df:GetChildren()) do 
-                                                                if o.Name:lower() == name:lower() then return o end 
-                                                            end 
-                                                        end 
-                                                        return nil 
-                                                    end
-                                                    local sp = {}
-                                                    for _, s in ipairs({
-                                                        {I = "Rebirths", D = "Rebirth"},
-                                                        {I = "Strength", D = "Strength"},
-                                                        {I = "Durability", D = "Durability"},
-                                                        {I = "Kills", D = "Kill"},
-                                                        {I = "evilKarma", D = "Evil Karma"},
-                                                        {I = "goodKarma", D = "Good Karma"},
-                                                        {I = "Agility", D = "Agility"},
-                                                        {I = "Brawl", D = "Brawl"}
-                                                    }) do
-                                                        local obj = fs(p, s.I)
-                                                        if not obj and s.I == "Brawl" then obj = fs(p, "Brawls") or fs(p, "BrawlStats") end
-                                                        table.insert(sp, s.D .. ": " .. fn(obj and obj.Value or 0))
-                                                    end
-                                                    return "```" .. table.concat(sp, "\n") .. "```"
-                                                end)(), 
-                                                ["inline"] = false
-                                            }
-                                        },
-                                        ["footer"] = { ["text"] = "Akun Dibuat Oleh Bot ZorVex & XyLostr • " .. os.date("%Y-%m-%d %H:%M:%S") }
-                                    }}
-                                })
-                            })
-                        end
-                    end)
-
-                    isRunning = false
-                    startBtn.Text = "Start Rebirth"
+                if areTargetsMet() then
+                    stopFarmingAndNotify()
                     break
                 end
 
-                local char = player.Character
-                local humanoid = char and char:FindFirstChild("Humanoid")
-                
-                if humanoid and humanoid.Health > 0 then
-                    if strength then
-                        if strength.Value < 5000 then
+                if targetRebirth and not isRebirthDone() then
+                    pcall(function()
+                        ReplicatedStorage.rEvents.rebirthRemote:InvokeServer("rebirthRequest")
+                    end)
+                elseif targetStrength and not isStrengthDone() then
+                    local currentStrength = getStrengthValue()
+                    local char = player.Character
+                    local humanoid = char and char:FindFirstChild("Humanoid")
+
+                    if humanoid and humanoid.Health > 0 then
+                        if currentStrength < 5000 then
                             if not char:FindFirstChild("Weight") then
                                 equipTool("Weight")
                             end
@@ -505,10 +659,7 @@ startBtn.MouseButton1Click:Connect(function()
         
         task.spawn(function()
             while isRunning do
-                local leaderstats = player:FindFirstChild("leaderstats")
-                local rebirths = leaderstats and leaderstats:FindFirstChild("Rebirths")
-                if rebirths and rebirths.Value >= targetValue then break end
-                
+                if areTargetsMet() then break end
                 pcall(function()
                     local char = player.Character
                     if char then
@@ -572,20 +723,18 @@ startBtn.MouseButton1Click:Connect(function()
         
         task.spawn(function()
             while isRunning do
-                local leaderstats = player:FindFirstChild("leaderstats")
-                local rebirths = leaderstats and leaderstats:FindFirstChild("Rebirths")
-                if rebirths and rebirths.Value >= targetValue then break end
-                
-                if targetValue < 7000 then
-                    pcall(function()
-                        ReplicatedStorage.rEvents.ultimatesRemote:InvokeServer("upgradeUltimate", "+1 Pet Slot")
-                    end)
-                else
-                    for _, ultimate in ipairs(ultimateOptions) do
-                        if not isRunning then break end
+                if targetRebirth and not isRebirthDone() then
+                    if targetRebirth < 7000 then
                         pcall(function()
-                            ReplicatedStorage.rEvents.ultimatesRemote:InvokeServer("upgradeUltimate", ultimate)
+                            ReplicatedStorage.rEvents.ultimatesRemote:InvokeServer("upgradeUltimate", "+1 Pet Slot")
                         end)
+                    else
+                        for _, ultimate in ipairs(ultimateOptions) do
+                            if not isRunning then break end
+                            pcall(function()
+                                ReplicatedStorage.rEvents.ultimatesRemote:InvokeServer("upgradeUltimate", ultimate)
+                            end)
+                        end
                     end
                 end
                 task.wait(1)
@@ -593,7 +742,7 @@ startBtn.MouseButton1Click:Connect(function()
         end)
         
     else
-        startBtn.Text = "Start Rebirth"
+        startBtn.Text = "Start Farm"
     end
 end)
 
